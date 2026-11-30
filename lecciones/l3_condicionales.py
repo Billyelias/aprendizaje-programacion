@@ -117,3 +117,68 @@ def cantidad_a_pedir(stock, punto_reorden, stock_seguridad, lote):
 
 print(cantidad_a_pedir(50, 70, 20, 70))
     
+
+
+# =====================================================================
+# CORRECTOR AUTOMÁTICO - NO MODIFICAR DESDE AQUÍ
+# =====================================================================
+aprobados = 0
+
+# FE1
+assert estado_stock(40, 50) == "REPONER", "FE1: stock 40, ROP 50 -> REPONER"
+assert estado_stock(50, 50) == "REPONER", "FE1: el límite (stock = ROP) también es REPONER"
+assert estado_stock(51, 50) == "OK", "FE1: stock 51, ROP 50 -> OK"
+assert estado_stock(0, 0) == "REPONER", "FE1: stock 0, ROP 0 -> REPONER"
+aprobados = aprobados + 1
+print("FE1 aprobado")
+
+# FE2
+assert clasificar_abc(0) == "A", "FE2: 0 -> A"
+assert clasificar_abc(80) == "A", "FE2: 80 -> A (límite incluido)"
+assert clasificar_abc(80.1) == "B", "FE2: 80.1 -> B"
+assert clasificar_abc(95) == "B", "FE2: 95 -> B (límite incluido)"
+assert clasificar_abc(95.5) == "C", "FE2: 95.5 -> C"
+assert clasificar_abc(100) == "C", "FE2: 100 -> C"
+aprobados = aprobados + 1
+print("FE2 aprobado")
+
+# FE3
+assert turno(6) == "manana", "FE3: 6 -> manana"
+assert turno(13) == "manana", "FE3: 13 -> manana"
+assert turno(14) == "tarde", "FE3: 14 -> tarde (límite)"
+assert turno(21) == "tarde", "FE3: 21 -> tarde"
+assert turno(22) == "noche", "FE3: 22 -> noche (límite)"
+assert turno(0) == "noche", "FE3: 0 -> noche"
+assert turno(5) == "noche", "FE3: 5 -> noche"
+aprobados = aprobados + 1
+print("FE3 aprobado")
+
+# FE4
+assert costo_flete(80, "Lima") == 50, "FE4: 80 kg Lima -> 50"
+assert costo_flete(100, "Lima") == 50, "FE4: 100 kg Lima -> 50 (límite)"
+assert abs(costo_flete(150, "Lima") - 70) < 0.001, "FE4: 150 kg Lima -> 50 + 50*0.40 = 70"
+assert costo_flete(100, "provincia") == 120, "FE4: 100 kg provincia -> 120"
+assert abs(costo_flete(200, "provincia") - 210) < 0.001, "FE4: 200 kg provincia -> 120 + 100*0.90 = 210"
+aprobados = aprobados + 1
+print("FE4 aprobado")
+
+# FE5
+assert cantidad_a_pedir(10, 60, 20, 100) == 110, "FE5: stock 10 < SS 20 -> 100 + 10 = 110"
+assert cantidad_a_pedir(20, 60, 20, 100) == 100, "FE5: stock = SS (no es menor) y <= ROP -> 100"
+assert cantidad_a_pedir(60, 60, 20, 100) == 100, "FE5: stock = ROP -> 100"
+assert cantidad_a_pedir(61, 60, 20, 100) == 0, "FE5: stock > ROP -> 0"
+aprobados = aprobados + 1
+print("FE5 aprobado")
+
+print("L3:", aprobados, "/5 FINGER EXERCISES APROBADOS")
+
+# ---------------------------------------------------------------------
+# PRUEBAS DE ERROR (manuales): descomenta UNA línea a la vez, ejecuta,
+# confirma que sale ValueError con tu mensaje, y vuelve a comentarla.
+# ---------------------------------------------------------------------
+# estado_stock(-1, 50)
+# clasificar_abc(101)
+# turno(24)
+# costo_flete(0, "Lima")
+# costo_flete(50, "Cusco")
+# cantidad_a_pedir(10, 15, 20, 100)
