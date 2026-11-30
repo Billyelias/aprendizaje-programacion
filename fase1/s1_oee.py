@@ -1,17 +1,17 @@
 
-def calcular_oee(disp, rent, cal):
+def calcular_oee(disp, rend, cal):
     # disp: disponibilidad [0-1] debe estar entre 0 y 1
-    # rent: rentabilidad [0-1] debe estar entre 0 y 1
+    # rend: rendimiento [0-1] debe estar entre 0 y 1
     # cal: calidad [0-1] debe estar entre 0 y 1
 
     if not 0 <= disp <= 1:
         raise ValueError('La disponibilidad debe estar entre 0 y 1')
-    if not 0 <= rent <= 1:
-        raise ValueError('La rentabilidad debe estar entre 0 y 1')
+    if not 0 <= rend <= 1:
+        raise ValueError('La rendimiento debe estar entre 0 y 1')
     if not 0 <= cal <= 1:
         raise ValueError('La calidad debe estar entre 0 y 1')
 
-    return round(disp*rent*cal*100, 1)
+    return round(disp*rend*cal*100, 1)
 
 assert calcular_oee(0, 0.9, 0.7) == 0
 assert calcular_oee(1, 0.9, 0.9) == 81
