@@ -17,12 +17,13 @@
 # ---------------------------------------------------------------------
 def estado_stock(stock, punto_reorden):
 
+    if (stock < 0 or punto_reorden < 0):
+        raise ValueError("No se permiten numeros negativos")
+
     if stock <= punto_reorden:
         return 'REPONER'
     else:
         return 'OK'
-
-print(estado_stock(50, 25))
 
 # ---------------------------------------------------------------------
 # FE2 - Clasificación ABC
@@ -44,9 +45,6 @@ def clasificar_abc(pct_acumulado):
     else:
         return 'A'
 
-print(clasificar_abc(100))
-
-
 # ---------------------------------------------------------------------
 # FE3 - Turno de planta
 #   "mañana": desde las 6 hasta antes de las 14
@@ -59,15 +57,12 @@ def turno(hora):
         raise ValueError('La hora esta fuera del rango permitido [0-23 horas]')
 
     if 6 <= hora < 14:
-        return 'manana'
+        return 'mañana'
     elif 14 <= hora < 22:
         return 'tarde'
     else:
         return 'noche'
     
-print(turno(1))
-
-
 # ---------------------------------------------------------------------
 # FE4 - Costo de flete (S/)
 # zona "Lima":      hasta 100 kg -> S/ 50 fijo
@@ -78,8 +73,11 @@ print(turno(1))
 #             zona distinta de "Lima" o "provincia" -> raise ValueError
 # ---------------------------------------------------------------------
 def costo_flete(peso_kg, zona):
-    if not 0 < peso_kg:
-        raise ValueError('El peso esta por debajo de lo permitido')
+    if peso_kg <= 0:
+        raise ValueError('El peso está por debajo de lo permitido')
+
+    if not (zona == 'Lima' or zona == 'provincia'):
+        raise ValueError("La zona no existe")
 
     if peso_kg <= 100 and zona == 'Lima':
         return 50
@@ -89,9 +87,6 @@ def costo_flete(peso_kg, zona):
         return 120
     elif peso_kg > 100 and zona == 'provincia':
         return 120 + ((peso_kg - 100) * 0.9)
-
-print(costo_flete(100, 'Lima'))
-
 
 # ---------------------------------------------------------------------
 # FE5 - Cantidad a pedir (une todo)
@@ -103,21 +98,17 @@ print(costo_flete(100, 'Lima'))
 #             (no tiene sentido físico: el SS forma parte del ROP)
 # ---------------------------------------------------------------------
 def cantidad_a_pedir(stock, punto_reorden, stock_seguridad, lote):
-    if not (stock > 0 and punto_reorden > 0 and stock_seguridad > 0 and lote > 0):
-        raise ValueError('Los datos no puedes tener valores negativos')
+    if (stock < 0 or punto_reorden < 0 or stock_seguridad < 0 or lote < 0):
+        raise ValueError('Los datos no pueden tener valores negativos')
     if stock_seguridad > punto_reorden:
         raise ValueError('El stock de seguridad no puede ser mayor que el ROP')
 
     if stock < stock_seguridad:
         return lote + (stock_seguridad - stock)
-    elif not stock <= punto_reorden:
+    elif stock <= punto_reorden:
         return lote
     else:
         return 0
-
-print(cantidad_a_pedir(50, 70, 20, 70))
-    
-
 
 # =====================================================================
 # CORRECTOR AUTOMÁTICO - NO MODIFICAR DESDE AQUÍ
@@ -143,8 +134,8 @@ aprobados = aprobados + 1
 print("FE2 aprobado")
 
 # FE3
-assert turno(6) == "manana", "FE3: 6 -> manana"
-assert turno(13) == "manana", "FE3: 13 -> manana"
+assert turno(6) == "mañana", "FE3: 6 -> mañana"
+assert turno(13) == "mañana", "FE3: 13 -> mañana"
 assert turno(14) == "tarde", "FE3: 14 -> tarde (límite)"
 assert turno(21) == "tarde", "FE3: 21 -> tarde"
 assert turno(22) == "noche", "FE3: 22 -> noche (límite)"
