@@ -24,14 +24,13 @@
 #   bodeguero toma la decision en la vida real
 #  
 # P2. ¿Qué paso del proceso actual del encargado sobra o se puede eliminar?
-#   La revision de los productos, esto de puede manerjar con programas que sabe calculan las entradas y salidas de cada producto, asi 
-#   como fechas de entrada y salida, fechas de vencimiento etc. POdemos eliminar la revision al 'ojo' y mejorarla con un programa o stock
-#   de inventario que lo calcula mas rapidamente.
+#   LO que sobra y se puede eliminar es la revision al 'ojo' 
 #
 # P3. ¿Qué COSTO reduce? Nombra 2 costos concretos (en soles o en horas).
-#   Se pueden reducir costos en en mermas como productos vencidos o productos faltantes en el dia de venta, en este caso consideramos costos
-#   en soles. Tambien podria reducir el trabajo del encargado (horas) en la revision a mano de los productos.
-#
+#   Se pueden reducir costos en en mermas como productos vencidos o productos faltantes, ejemplo: hoy 04/12/26 se vencieron 30 unidades
+#   del producto X, los cuales no fueron percatados por el encargado, cada unidad tiene un costo de 9 soles, dando un total de 270 soles.
+#   Por otro lado, reducir el costo del personal, al eliminar el paso de la revision al 'ojo' pasamos de que el encargado consuma 3 horas
+#   con un coste por hora de 10 soles con un total de 30 soles, a 0 horas.
 # ---------------------------------------------------------------------
 # NUEVO (no visto en L4): recorrer VARIAS listas en paralelo con un índice.
 #
@@ -58,8 +57,6 @@ def punto_reorden(demanda_diaria, lead_time_dias, stock_seguridad):
 
     return demanda_diaria * lead_time_dias + stock_seguridad
 
-print(punto_reorden(100, 7, 20))
-
 # ---------------------------------------------------------------------
 # PARTE 2 - Estado de UN producto
 #   stock < stock_seguridad          -> "CRITICO"
@@ -85,8 +82,6 @@ def estado_producto(stock, punto_reorden, stock_seguridad):
     else:
         return "OK"
 
-print(estado_producto(15, 80, 20))
-
 # ---------------------------------------------------------------------
 # PARTE 3 - Cantidad a pedir de UN producto (regla de L3 FE5)
 #   "CRITICO" -> lote + (stock_seguridad - stock)
@@ -100,7 +95,7 @@ def cantidad_pedir(stock, punto_reorden, stock_seguridad, lote):
     # [X] Validacion de lote con valores positivos
 
     if lote <= 0:
-        raise ValueError("El lote no puede estar vacio")
+        raise ValueError("El lote no puede tener valores igual o menores a 0")
 
     criterios = estado_producto(stock, punto_reorden, stock_seguridad)
 
@@ -112,8 +107,6 @@ def cantidad_pedir(stock, punto_reorden, stock_seguridad, lote):
         cantidad = 0
 
     return cantidad
-
-print(cantidad_pedir(100, 80, 20, 1))
 
 
 # ---------------------------------------------------------------------
@@ -129,7 +122,7 @@ def analizar_inventario(stocks, demandas, lead_times, stocks_seguridad):
     # [X] Validacion de listas con misma longitud
     # [X] Validacion de listas vacias
     
-    if (len(stocks) != len(demandas) != len(lead_times) != len(stocks_seguridad)):
+    if ((len(stocks) != len(demandas) or (len(demandas) != len(lead_times)) or (len(lead_times) != len(stocks_seguridad)))):
         raise ValueError("Las listas deben tener la misma longitud")
     if (len(stocks) == 0 or len(demandas) == 0 or len(lead_times) == 0 or len(stocks_seguridad) == 0):
             raise ValueError("Las listas no pueden estar vacias")
@@ -144,6 +137,7 @@ def analizar_inventario(stocks, demandas, lead_times, stocks_seguridad):
 
     return estado
 
+# assert analizar_inventario([1, 2], [1, 2], [1, 2], [1])
 
 # ---------------------------------------------------------------------
 # PARTE 5 - Contar productos en un estado
@@ -166,5 +160,104 @@ def contar_estado(estados, estado):
     return contador
 
 
-print(contar_estado(["CRITICO", "CRITICO", "OK"], "OK"))
+# ---------------------------------------------------------------------
+# PARTE 6 - Total de unidades a pedir en toda la bodega
+# Mismas listas que la Parte 4 + lote común.
+# Debes usar punto_reorden() y cantidad_pedir().
+# Mismas validaciones de listas que la Parte 4.
+# ---------------------------------------------------------------------
+def total_a_pedir(stocks, demandas, lead_times, stocks_seguridad, lote):
 
+    # [X] Validacion de listas y longitud con excepcion 
+
+    if ((len(stocks) != len(demandas)) or (len(demandas) != len(lead_times)) or (len(lead_times) != len(stocks_seguridad))):
+        raise ValueError("Todos los parametros deben tener la misma longitud menos 'Lote'")
+    if (len(stocks) == 0 or len(demandas) == 0 or len(lead_times) == 0 or len(stocks_seguridad) == 0):
+        raise ValueError("Las listas no pueden estar vacias")
+
+    acumulador = 0
+
+    for i in range(len(stocks)):
+
+        pr = punto_reorden(demandas[i], lead_times[i], stocks_seguridad[i])
+        cantidad = cantidad_pedir(stocks[i], pr, stocks_seguridad[i], lote)
+
+        acumulador += cantidad
+
+    return acumulador
+
+# assert total_a_pedir([], [], [], [], 100)
+
+# =====================================================================
+# CORRECTOR AUTOMÁTICO - NO MODIFICAR DESDE AQUÍ
+# =====================================================================
+# Datos de la bodega
+productos        = ["aceite", "arroz", "azucar", "fideos", "leche"]
+stocks           = [40,       300,     90,       10,       150]
+demandas         = [12,       25,      15,       8,        20]   # unid/día
+lead_times       = [3,        5,       4,        2,        3]    # días
+stocks_seguridad = [12,       40,      20,       16,       30]   # unid
+LOTE = 100
+
+aprobados = 0
+
+# Parte 1
+assert punto_reorden(12, 3, 12) == 48, "P1: aceite 12*3+12 = 48"
+assert punto_reorden(25, 5, 40) == 165, "P1: arroz 25*5+40 = 165"
+assert punto_reorden(0, 5, 0) == 0, "P1: todo cero -> 0"
+aprobados = aprobados + 1
+print("Parte 1 aprobada")
+
+# Parte 2
+assert estado_producto(40, 48, 12) == "REPONER", "P2: 40 <= ROP 48 -> REPONER"
+assert estado_producto(10, 32, 16) == "CRITICO", "P2: 10 < SS 16 -> CRITICO"
+assert estado_producto(300, 165, 40) == "OK", "P2: 300 > 165 -> OK"
+assert estado_producto(16, 32, 16) == "REPONER", "P2: stock = SS no es CRITICO"
+assert estado_producto(48, 48, 12) == "REPONER", "P2: stock = ROP -> REPONER"
+aprobados = aprobados + 1
+print("Parte 2 aprobada")
+
+# Parte 3
+assert cantidad_pedir(10, 32, 16, LOTE) == 106, "P3: CRITICO -> 100 + (16-10) = 106"
+assert cantidad_pedir(40, 48, 12, LOTE) == 100, "P3: REPONER -> 100"
+assert cantidad_pedir(300, 165, 40, LOTE) == 0, "P3: OK -> 0"
+aprobados = aprobados + 1
+print("Parte 3 aprobada")
+
+# Parte 4
+esperado = ["REPONER", "OK", "OK", "CRITICO", "OK"]
+assert analizar_inventario(stocks, demandas, lead_times, stocks_seguridad) == esperado, \
+    "P4: esperado " + str(esperado)
+assert analizar_inventario([5], [10], [2], [8]) == ["CRITICO"], "P4: un solo producto"
+aprobados = aprobados + 1
+print("Parte 4 aprobada")
+
+# Parte 5
+assert contar_estado(esperado, "OK") == 3, "P5: 3 productos OK"
+assert contar_estado(esperado, "CRITICO") == 1, "P5: 1 producto CRITICO"
+assert contar_estado(esperado, "REPONER") == 1, "P5: 1 producto REPONER"
+assert contar_estado([], "OK") == 0, "P5: lista vacía -> 0"
+aprobados = aprobados + 1
+print("Parte 5 aprobada")
+
+# Parte 6
+assert total_a_pedir(stocks, demandas, lead_times, stocks_seguridad, LOTE) == 206, \
+    "P6: aceite 100 + fideos 106 = 206"
+aprobados = aprobados + 1
+print("Parte 6 aprobada")
+
+print("PS1:", aprobados, "/6 PARTES APROBADAS")
+
+# ---------------------------------------------------------------------
+# PRUEBAS DE ERROR (manuales): descomenta UNA a la vez. TODAS -> ValueError
+# ---------------------------------------------------------------------
+# punto_reorden(-1, 3, 10)
+# punto_reorden(10, -3, 10)
+# punto_reorden(10, 3, -10)
+# estado_producto(-5, 48, 12)
+# estado_producto(40, 10, 12)
+# cantidad_pedir(40, 48, 12, 0)
+# analizar_inventario([1, 2], [1], [1, 2], [1, 2])
+# analizar_inventario([], [], [], [])
+# contar_estado(["OK"], "ok")
+# total_a_pedir([1, 2], [1, 2], [1], [1, 2], 100)
