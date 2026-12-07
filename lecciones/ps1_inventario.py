@@ -18,19 +18,27 @@
 # (Se evalúa en el checkoff igual que el código)
 #
 # P1. ¿Qué DECISIÓN mejora este programa y quién la toma?
-#   Este programa mejora la decision de cuanto, cuando y que pedir en que momento, de acuerdo a la temporada de venta y a la demanda
-#   de los productos, esta decision la toma el bodeguero, nadie mas que el, el programa le ayuda a tomar la decision en base a calculos
-#   y estimaciones de acuerdo a los datos proporcionados por el bodeguero, el programa ayuda al bodeguero a decidir que hacer y el 
-#   bodeguero toma la decision en la vida real
+#   Este programa mejora la decisión de reposición de inventario: qué productos pedir,
+#   cuándo hacerlo y en qué cantidad exacta, bajo un modelo de demanda constante.
+#   La decisión final en la operación diaria la toma únicamente el encargado de la
+#   bodega mayorista, apoyándose en los cálculos del sistema para evitar quiebres
+#   de stock y capital inmovilizado.
 #  
 # P2. ¿Qué paso del proceso actual del encargado sobra o se puede eliminar?
-#   LO que sobra y se puede eliminar es la revision al 'ojo' 
+#   Sobra la revisión visual del inventario ("al ojo") y el criterio subjetivo de pedir
+#   "cuando le parece". Este paso empírico se reemplaza por el cálculo del Punto de
+#   Reorden (ROP), que es el nivel de stock que dispara la orden de pedido (demanda
+#   durante el lead time más el stock de seguridad o colchón), eliminando errores de
+#   cálculo manual y estandarizando el momento exacto de compra.
 #
 # P3. ¿Qué COSTO reduce? Nombra 2 costos concretos (en soles o en horas).
-#   Se pueden reducir costos en en mermas como productos vencidos o productos faltantes, ejemplo: hoy 04/12/26 se vencieron 30 unidades
-#   del producto X, los cuales no fueron percatados por el encargado, cada unidad tiene un costo de 9 soles, dando un total de 270 soles.
-#   Por otro lado, reducir el costo del personal, al eliminar el paso de la revision al 'ojo' pasamos de que el encargado consuma 3 horas
-#   con un coste por hora de 10 soles con un total de 30 soles, a 0 horas.
+#   1) Costo de tiempo operativo: al tener alertas claras con el ROP, la revisión del
+#   encargado baja de 3 a 2 horas diarias, ahorrando 1 hora/día. 2) Costo por ventas
+#   perdidas: asumiendo un producto de precio S/ 15 y costo S/ 12 (margen perdido de
+#   S/ 3/unidad), si los quiebres bajan de 10 a 3 ventas perdidas al día, se recuperan
+#   7 ventas diarias, ahorrando S/ 21 al día (S/ 630 al mes).
+#
+#
 # ---------------------------------------------------------------------
 # NUEVO (no visto en L4): recorrer VARIAS listas en paralelo con un índice.
 #
@@ -137,8 +145,6 @@ def analizar_inventario(stocks, demandas, lead_times, stocks_seguridad):
 
     return estado
 
-# assert analizar_inventario([1, 2], [1, 2], [1, 2], [1])
-
 # ---------------------------------------------------------------------
 # PARTE 5 - Contar productos en un estado
 # contar_estado(["OK", "CRITICO", "OK"], "OK") -> 2
@@ -186,7 +192,6 @@ def total_a_pedir(stocks, demandas, lead_times, stocks_seguridad, lote):
 
     return acumulador
 
-# assert total_a_pedir([], [], [], [], 100)
 
 # =====================================================================
 # CORRECTOR AUTOMÁTICO - NO MODIFICAR DESDE AQUÍ

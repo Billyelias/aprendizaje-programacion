@@ -62,6 +62,93 @@ def suma(lista):
     t = 0
     for v in lista:
         t = t + v
-    return t
+        return t
 p7 = suma([5, 5, 5])
 print(p7)
+
+minutos = 135
+a = minutos // 60
+b = minutos % 60
+c = 7 % 2 == 1
+print(b)
+
+
+def dias_cobertura(stock, demanda_diaria):
+
+    if stock < 0:
+        raise ValueError("El stock no puede ser menor que 0")
+    if demanda_diaria <= 0:
+        raise ValueError("La demanda diaria deber tener valores mayores a 0")
+
+    dias = stock // demanda_diaria
+
+    return dias
+
+print(dias_cobertura(50, 8))
+
+def contar_criterios(stocks, stocks_seguridad):
+    if (len(stocks) != len(stocks_seguridad)):
+        raise ValueError("Las listas deben tener la misma longitud")
+
+    contador = 0
+
+    for i in range(len(stocks)):
+        if stocks[i] < stocks_seguridad[i]:
+            contador += i
+
+    return contador
+
+print(contar_criterios([5, 50, 15], [10, 10, 20]))
+
+interruptor = False
+
+if interruptor:
+    print('algo')
+else:
+    print('algoo')
+
+mayor = (2 < 3)
+print(mayor)
+
+boleano = True
+
+print(not boleano)
+
+
+lista = [8, 10, 2, 7, 6, 4, 1, 3, 5, 9]
+
+contador = 0
+acumulador = 0
+
+for i in range(len(lista)):
+    if lista[i] <= 5:
+        contador += 1
+        acumulador += lista[i]
+
+print(contador, acumulador)
+
+
+#numero = int(input())
+digitos = 1
+#x = numero
+
+while x >= 10:
+    digitos += 1
+    x = x//10
+print(digitos)
+
+#texto = str(input())
+letras = 1
+#t = texto
+
+n = 5
+
+c = 5 * (5 + 1) // 2
+print(c)
+
+f = int(input())
+ant, sig = 0, 1
+
+while sig <= f:
+    ant, sig = sig, ant + sig
+print(ant, sig)
